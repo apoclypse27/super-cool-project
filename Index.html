@@ -1,0 +1,520 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Leonida hit deck plus</title>
+<meta name="claude:search" content="A GTA 6 challenge randomizer. Draw cards for a random in-game target, character, car, weapon, method and twist. Lock cards to keep them, reroll others, and add your own targets.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout: header, draw bar, grid of six cards, custom targets */
+:root{--bg:#f3eef4;--card:#fff;--fg:#1d1430;--mute:#685c7c;--accent:#c4146c;--line:#d9cee0;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140e22;--card:#211835;--fg:#f4eefc;--mute:#ab9fc0;--accent:#ff5ca8;--line:#3a2d55;--on:#1d0f1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#140e22;--card:#211835;--fg:#f4eefc;--mute:#ab9fc0;--accent:#ff5ca8;--line:#3a2d55;--on:#1d0f1e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.04em;margin:0;font-weight:400}
+h1{font-size:48px;line-height:1}h2{font-size:26px;margin-top:32px}
+p{color:var(--mute);margin:6px 0 16px}
+button{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:8px 12px;cursor:pointer}
+button.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-size:16px;padding:12px 24px}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.c b{color:var(--accent);font:400 20px "Bebas Neue",Impact,sans-serif;letter-spacing:.08em}
+.c div{font-size:18px;font-weight:600;flex:1;min-height:3em}
+.bar{align-items:flex-start}
+.res{border:1px solid var(--accent);border-radius:6px;background:var(--card);padding:11px 16px}
+.res summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.res a{display:block;color:var(--fg);padding:8px 0 0}
+[role=tab][aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 16px;padding:8px 14px}
+#rTypes{display:flex;flex-wrap:wrap;gap:6px 16px}#rTypes input{flex:none;margin-right:6px}
+nav .res{margin-left:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+li{margin:4px 0}
+body.rob{--bg:#ecf5f1;--card:#fff;--fg:#0d2621;--mute:#4d6b64;--accent:#08785a;--line:#c6ded6;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.rob{--bg:#08171a;--card:#10262a;--fg:#eafaf5;--mute:#94b8b0;--accent:#3ee0a8;--line:#234248;--on:#04241a}}
+:root[data-theme="dark"] body.rob{--bg:#08171a;--card:#10262a;--fg:#eafaf5;--mute:#94b8b0;--accent:#3ee0a8;--line:#234248;--on:#04241a}
+body.gear{--bg:#fbf1ea;--card:#fff;--fg:#2b1608;--mute:#7a5b48;--accent:#b83c07;--line:#ead6c8;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.gear{--bg:#1a0f09;--card:#2a1a10;--fg:#fdf0e8;--mute:#c2a392;--accent:#ff7a2f;--line:#4a2e1d;--on:#2b1000}}
+:root[data-theme="dark"] body.gear{--bg:#1a0f09;--card:#2a1a10;--fg:#fdf0e8;--mute:#c2a392;--accent:#ff7a2f;--line:#4a2e1d;--on:#2b1000}
+body.night{--bg:#eef0fb;--card:#fff;--fg:#121538;--mute:#565b85;--accent:#2b44c9;--line:#d3d7ef;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.night{--bg:#080a1c;--card:#131734;--fg:#eef0ff;--mute:#9ea4d0;--accent:#7aa2ff;--line:#272d5c;--on:#05102e}}
+:root[data-theme="dark"] body.night{--bg:#080a1c;--card:#131734;--fg:#eef0ff;--mute:#9ea4d0;--accent:#7aa2ff;--line:#272d5c;--on:#05102e}
+body.chill{--bg:#faf5e6;--card:#fff;--fg:#2a220a;--mute:#6f6440;--accent:#7d5d00;--line:#e8ddb8;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.chill{--bg:#161307;--card:#26200d;--fg:#fbf5e0;--mute:#beb38a;--accent:#ffd23f;--line:#463c18;--on:#221a00}}
+:root[data-theme="dark"] body.chill{--bg:#161307;--card:#26200d;--fg:#fbf5e0;--mute:#beb38a;--accent:#ffd23f;--line:#463c18;--on:#221a00}
+body.hunt{--bg:#f1f2e8;--card:#fff;--fg:#1f240f;--mute:#5f6646;--accent:#526314;--line:#d8dcc2;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.hunt{--bg:#10130a;--card:#1d2212;--fg:#f3f6e6;--mute:#aab38c;--accent:#b5d14b;--line:#363f21;--on:#151b00}}
+:root[data-theme="dark"] body.hunt{--bg:#10130a;--card:#1d2212;--fg:#f3f6e6;--mute:#aab38c;--accent:#b5d14b;--line:#363f21;--on:#151b00}
+fieldset .types{display:flex;flex-wrap:wrap;gap:6px 16px}.types input{flex:none;margin-right:6px}
+body.chaos{--bg:#fbeeee;--card:#fff;--fg:#2d0b0d;--mute:#7d4d50;--accent:#b3121f;--line:#ecd0d2;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.chaos{--bg:#1b080a;--card:#2c1013;--fg:#fdeced;--mute:#c89ca0;--accent:#ff5c66;--line:#512026;--on:#2d0004}}
+:root[data-theme="dark"] body.chaos{--bg:#1b080a;--card:#2c1013;--fg:#fdeced;--mute:#c89ca0;--accent:#ff5c66;--line:#512026;--on:#2d0004}
+body.sea{--bg:#ebf6fa;--card:#fff;--fg:#08242e;--mute:#48666f;--accent:#08647f;--line:#c8e0e8;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.sea{--bg:#06171e;--card:#0d2731;--fg:#e8f8fd;--mute:#93b7c3;--accent:#38d0f5;--line:#1a4452;--on:#00222c}}
+:root[data-theme="dark"] body.sea{--bg:#06171e;--card:#0d2731;--fg:#e8f8fd;--mute:#93b7c3;--accent:#38d0f5;--line:#1a4452;--on:#00222c}
+body.storm{--bg:#eef0f3;--card:#fff;--fg:#181d27;--mute:#565e6e;--accent:#47536f;--line:#d3d8e1;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.storm{--bg:#0f1218;--card:#1b202b;--fg:#eef1f7;--mute:#a1aabc;--accent:#b7c6ea;--line:#323a4b;--on:#111726}}
+:root[data-theme="dark"] body.storm{--bg:#0f1218;--card:#1b202b;--fg:#eef1f7;--mute:#a1aabc;--accent:#b7c6ea;--line:#323a4b;--on:#111726}
+body.fish{--bg:#f8f1ec;--card:#fff;--fg:#29170e;--mute:#735a4d;--accent:#8a4520;--line:#e6d5ca;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.fish{--bg:#17100c;--card:#261a14;--fg:#faeee7;--mute:#bda294;--accent:#eda47a;--line:#442f24;--on:#2a1204}}
+:root[data-theme="dark"] body.fish{--bg:#17100c;--card:#261a14;--fg:#faeee7;--mute:#bda294;--accent:#eda47a;--line:#442f24;--on:#2a1204}
+body.game{--bg:#f4eefb;--card:#fff;--fg:#21103a;--mute:#675783;--accent:#6d28d9;--line:#ddd0ef;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.game{--bg:#110a1f;--card:#1d1233;--fg:#f3ecff;--mute:#ad9fc9;--accent:#c4ff4d;--line:#38275a;--on:#172400}}
+:root[data-theme="dark"] body.game{--bg:#110a1f;--card:#1d1233;--fg:#f3ecff;--mute:#ad9fc9;--accent:#c4ff4d;--line:#38275a;--on:#172400}
+.surprise{display:flex;justify-content:center;margin:0 0 20px}
+.surprise button{background:#ffb703;border-color:#ffb703;color:#241600;font-size:16px;padding:10px 28px;border-radius:999px}
+[role=tablist]{justify-content:center}
+.surprise{flex-wrap:wrap;gap:8px;align-items:flex-start}
+main{text-align:center}
+.bar,.row,.types,#rTypes,.c .row{justify-content:center}
+legend{margin:0 auto}
+.grid{display:flex;flex-wrap:wrap;justify-content:center}
+.c{flex:0 0 calc((100% - 24px)/3);box-sizing:border-box;text-align:center}
+@media (max-width:760px){.c{flex-basis:calc((100% - 12px)/2)}}
+@media (max-width:540px){.c{flex-basis:100%}}
+ol,ul{list-style-position:inside;padding:0}
+.go{order:2}.go+button{order:1}.go+button+button{order:3}
+.bar:has(>.go){align-items:center}
+.scene{display:block;width:100%;height:auto;max-height:170px;margin:0 0 12px;overflow:hidden}
+.sway{animation:sway 7s ease-in-out infinite alternate}
+.drift{animation:drift 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+@media (prefers-reduced-motion:reduce){.sway,.drift{animation:none}}
+.saver{margin-top:14px}ul .keep,li.keep{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+body.shop{--bg:#f0f0f0;--card:#fff;--fg:#1c1c1c;--mute:#5c5c5c;--accent:#3a3a3a;--line:#d6d6d6;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.shop{--bg:#111;--card:#1e1e1e;--fg:#f4f4f4;--mute:#a8a8a8;--accent:#e4e4e4;--line:#3a3a3a;--on:#111}}
+:root[data-theme="dark"] body.shop{--bg:#111;--card:#1e1e1e;--fg:#f4f4f4;--mute:#a8a8a8;--accent:#e4e4e4;--line:#3a3a3a;--on:#111}
+.side{display:none;position:fixed;bottom:0;height:min(80vh,640px);width:min(calc((100vw - 900px)/2),340px);pointer-events:none}
+.side.l{left:0}.side.r{right:0}
+@media (min-width:1200px) and (min-height:500px){.side{display:block}}
+.plane{transform:translateX(250px);animation:fly 24s linear infinite}
+.heli{animation:hover 4s ease-in-out infinite alternate}
+.tail{transform-origin:-57px -10px;animation:turn .4s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.rotor{transform-origin:2.5px -23px;animation:spin .25s linear infinite alternate}
+@keyframes fly{from{transform:translateX(-40px)}to{transform:translateX(1020px)}}
+@keyframes hover{from{transform:translate(-8px,-4px)}to{transform:translate(8px,5px)}}
+@keyframes spin{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
+@media (prefers-reduced-motion:reduce){.plane,.heli,.rotor,.tail{animation:none}}
+.boat{transform:translate(320px,140px) rotate(-8deg) scale(.4);animation:sail 18s ease-out infinite}
+.bob{animation:bob 2.6s ease-in-out infinite alternate}
+@keyframes sail{0%{transform:translate(255px,152px) rotate(-8deg) scale(.6);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(398px,123px) rotate(-8deg) scale(.1);opacity:0}}
+@keyframes bob{from{transform:translateY(-1.5px) rotate(-1.5deg)}to{transform:translateY(1.5px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){.boat,.bob{animation:none}}
+.cloud{display:none;position:fixed;top:0;height:min(42vh,460px);width:min(calc((100vw - 900px)/2),420px);pointer-events:none}
+.cloud.l{left:0}.cloud.r{right:0}
+@media (min-width:1200px) and (min-height:500px){.cloud{display:block}}
+body.role{--bg:#f9eef6;--card:#fff;--fg:#2c0f27;--mute:#76526e;--accent:#94207e;--line:#ead1e4;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.role{--bg:#1a0a17;--card:#2b1327;--fg:#fcecf8;--mute:#c49cbc;--accent:#f08ae0;--line:#4c2646;--on:#2b0024}}
+:root[data-theme="dark"] body.role{--bg:#1a0a17;--card:#2b1327;--fg:#fcecf8;--mute:#c49cbc;--accent:#f08ae0;--line:#4c2646;--on:#2b0024}
+body.trip{--bg:#fcf0ec;--card:#fff;--fg:#2f140d;--mute:#7c574d;--accent:#c0452a;--line:#efd6ce;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.trip{--bg:#1c0f0c;--card:#2d1a15;--fg:#fdeee9;--mute:#c8a298;--accent:#ff9478;--line:#503027;--on:#2c0b02}}
+:root[data-theme="dark"] body.trip{--bg:#1c0f0c;--card:#2d1a15;--fg:#fdeee9;--mute:#c8a298;--accent:#ff9478;--line:#503027;--on:#2c0b02}
+body.run{--bg:#f3f0ec;--card:#fff;--fg:#221c14;--mute:#6b6256;--accent:#6b4f1d;--line:#ded7cc;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.run{--bg:#14110d;--card:#221e18;--fg:#f6f1e9;--mute:#b3a999;--accent:#d9b36c;--line:#3c352a;--on:#1f1500}}
+:root[data-theme="dark"] body.run{--bg:#14110d;--card:#221e18;--fg:#f6f1e9;--mute:#b3a999;--accent:#d9b36c;--line:#3c352a;--on:#1f1500}
+body.hunt2{--bg:#ecf2fa;--card:#fff;--fg:#0e1f36;--mute:#506480;--accent:#1d5fa8;--line:#cfdcee;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.hunt2{--bg:#0a1220;--card:#142036;--fg:#eaf2ff;--mute:#98aac8;--accent:#5fb0ff;--line:#263a5a;--on:#00172e}}
+:root[data-theme="dark"] body.hunt2{--bg:#0a1220;--card:#142036;--fg:#eaf2ff;--mute:#98aac8;--accent:#5fb0ff;--line:#263a5a;--on:#00172e}
+body.cash{--bg:#eef6ec;--card:#fff;--fg:#10260c;--mute:#52704c;--accent:#2c7a12;--line:#d0e4cb;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.cash{--bg:#0b150a;--card:#152412;--fg:#edfbe9;--mute:#9fbc98;--accent:#7dee55;--line:#284322;--on:#0b2200}}
+:root[data-theme="dark"] body.cash{--bg:#0b150a;--card:#152412;--fg:#edfbe9;--mute:#9fbc98;--accent:#7dee55;--line:#284322;--on:#0b2200}
+.res.later{max-width:640px;margin:24px auto}
+.res.later ul{padding:0;margin:8px 0 0}
+.res.tabmenu{max-width:640px;margin:0 auto 12px}
+.tabmenu nav{margin:12px 0 4px}
+</style>
+<svg class="cloud l" viewBox="0 0 340 300" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g fill="var(--accent)" opacity=".22"><g transform="translate(40 50) scale(1.1)"><path class="drift" style="animation-delay:-0s" d="M0 30Q2 16 18 17Q22 0 44 2Q62 3 66 17Q78 9 90 18Q104 18 106 30Z"/></g><g transform="translate(200 140) scale(0.7)"><path class="drift" style="animation-delay:-3s" d="M0 30Q2 16 18 17Q22 0 44 2Q62 3 66 17Q78 9 90 18Q104 18 106 30Z"/></g><g transform="translate(60 220) scale(0.55)"><path class="drift" style="animation-delay:-6s" d="M0 30Q2 16 18 17Q22 0 44 2Q62 3 66 17Q78 9 90 18Q104 18 106 30Z"/></g></g></svg>
+<svg class="cloud r" viewBox="0 0 340 300" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g fill="var(--accent)" opacity=".22"><g transform="translate(170 40) scale(0.9)"><path class="drift" style="animation-delay:-2s" d="M0 30Q2 16 18 17Q22 0 44 2Q62 3 66 17Q78 9 90 18Q104 18 106 30Z"/></g><g transform="translate(50 130) scale(1.15)"><path class="drift" style="animation-delay:-5s" d="M0 30Q2 16 18 17Q22 0 44 2Q62 3 66 17Q78 9 90 18Q104 18 106 30Z"/></g><g transform="translate(210 230) scale(0.6)"><path class="drift" style="animation-delay:-7s" d="M0 30Q2 16 18 17Q22 0 44 2Q62 3 66 17Q78 9 90 18Q104 18 106 30Z"/></g></g></svg>
+<svg class="side l" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="var(--accent)" opacity=".55"><g class="sway" style="transform-origin:70px 600px;animation-delay:0s"><path d="M63 600Q70 352 112 150L119 152Q90 375 79 600Z"/><path d="M115 150Q79 138 44 182Q81 159 115 157Z"/><path d="M115 150Q84 97 53 141Q85 118 115 157Z"/><path d="M115 150Q104 72 92 116Q104 92 115 157Z"/><path d="M115 150Q129 72 143 116Q128 92 115 157Z"/><path d="M115 150Q148 99 182 143Q147 120 115 157Z"/><path d="M115 150Q151 141 186 184Q149 162 115 157Z"/><path d="M115 150Q118 63 122 106Q118 83 115 157Z"/><circle cx="110" cy="159" r="6"/><circle cx="121" cy="160" r="6"/></g><g class="sway" style="transform-origin:130px 600px;animation-delay:-3s"><path d="M123 600Q132 452 182 330L189 332Q153 465 139 600Z"/><path d="M185 330Q160 322 135 352Q161 336 185 337Z"/><path d="M185 330Q163 293 142 324Q164 308 185 337Z"/><path d="M185 330Q177 276 169 306Q177 290 185 337Z"/><path d="M185 330Q195 276 204 306Q194 290 185 337Z"/><path d="M185 330Q208 295 231 325Q207 309 185 337Z"/><path d="M185 330Q210 324 235 354Q209 338 185 337Z"/><path d="M185 330Q187 269 190 300Q187 284 185 337Z"/><circle cx="180" cy="339" r="6"/><circle cx="191" cy="340" r="6"/></g><path d="M40 600Q18 562 -15 582Q15 584 48 600Z"/><path d="M40 600Q25 532 2 552Q23 554 48 600Z"/><path d="M40 600Q37 514 32 534Q36 536 48 600Z"/><path d="M40 600Q51 526 68 546Q53 548 48 600Z"/><path d="M40 600Q62 556 95 576Q65 578 48 600Z"/><path d="M150 605Q128 567 95 587Q125 589 158 605Z"/><path d="M150 605Q135 537 112 557Q133 559 158 605Z"/><path d="M150 605Q147 519 142 539Q146 541 158 605Z"/><path d="M150 605Q161 531 178 551Q163 553 158 605Z"/><path d="M150 605Q172 561 205 581Q175 583 158 605Z"/></g><g transform="translate(215 500)" fill="#ff6fae" stroke="#ff6fae" stroke-linecap="round"><ellipse cx="0" cy="0" rx="30" ry="18" stroke="none"/><path d="M20 -6C48 -18 46 -50 26 -54C10 -58 8 -76 24 -82" fill="none" stroke-width="7"/><circle cx="28" cy="-82" r="8" stroke="none"/><path d="M34 -84L48 -76L44 -68" fill="none" stroke-width="5"/><path d="M-4 14L-6 90M8 14L22 46L6 60" fill="none" stroke-width="3"/></g></svg>
+<svg class="side r" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="var(--accent)" opacity=".55"><g class="sway" style="transform-origin:230px 600px;animation-delay:-2s"><path d="M223 600Q220 336 172 120L179 122Q225 360 239 600Z"/><path d="M175 120Q139 108 104 152Q141 129 175 127Z"/><path d="M175 120Q144 67 113 111Q145 88 175 127Z"/><path d="M175 120Q164 42 152 86Q164 63 175 127Z"/><path d="M175 120Q189 42 203 86Q188 63 175 127Z"/><path d="M175 120Q208 69 242 113Q207 90 175 127Z"/><path d="M175 120Q211 111 246 154Q209 132 175 127Z"/><path d="M175 120Q178 33 182 76Q178 53 175 127Z"/><circle cx="170" cy="129" r="6"/><circle cx="181" cy="130" r="6"/></g><g class="sway" style="transform-origin:160px 600px;animation-delay:-5s"><path d="M153 600Q152 435 117 300L124 302Q159 450 169 600Z"/><path d="M120 300Q94 292 67 324Q95 307 120 307Z"/><path d="M120 300Q97 261 74 293Q98 276 120 307Z"/><path d="M120 300Q112 242 103 274Q112 258 120 307Z"/><path d="M120 300Q130 242 140 274Q130 258 120 307Z"/><path d="M120 300Q145 263 169 295Q144 278 120 307Z"/><path d="M120 300Q146 293 173 326Q145 308 120 307Z"/><path d="M120 300Q123 235 125 268Q122 251 120 307Z"/><circle cx="115" cy="309" r="6"/><circle cx="126" cy="310" r="6"/></g><path d="M255 600Q233 562 200 582Q230 584 263 600Z"/><path d="M255 600Q240 532 217 552Q238 554 263 600Z"/><path d="M255 600Q252 514 247 534Q251 536 263 600Z"/><path d="M255 600Q266 526 283 546Q268 548 263 600Z"/><path d="M255 600Q277 556 310 576Q280 578 263 600Z"/><path d="M130 605Q108 567 75 587Q105 589 138 605Z"/><path d="M130 605Q115 537 92 557Q113 559 138 605Z"/><path d="M130 605Q127 519 122 539Q126 541 138 605Z"/><path d="M130 605Q141 531 158 551Q143 553 138 605Z"/><path d="M130 605Q152 561 185 581Q155 583 138 605Z"/></g><g fill="var(--accent)" opacity=".55"><path d="M40 560h90l-16 20h-58Z"/><path d="M82 555V470L122 548Z"/><path d="M76 555V492L46 550Z"/></g></svg>
+<main>
+<svg class="scene" viewBox="0 0 800 156" aria-hidden="true"><circle cx="400" cy="122" r="54" fill="#ffb703" opacity=".85"/><rect x="346" y="99.32" width="108" height="2" fill="var(--bg)"/><rect x="346" y="106.88" width="108" height="3" fill="var(--bg)"/><rect x="346" y="114.44" width="108" height="4" fill="var(--bg)"/>
+<rect x="0" y="122" width="800" height="70" fill="var(--bg)"/>
+<g fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".45"><path class="drift" style="animation-delay:-0s" d="M-60 128q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0"/><path class="drift" style="animation-delay:-2s" d="M-60 137q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0"/><path class="drift" style="animation-delay:-4s" d="M-60 146q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0"/><path d="M80 121H720"/></g>
+<g fill="var(--accent)" opacity=".8"><g class="sway" style="transform-origin:116px 142px;animation-delay:0s"><path d="M112 142Q118.4 94.69999999999999 137 56L141 58Q128.6 99.0 121 142Z"/><path d="M138 56Q112.7 44 92 68Q115.0 56 138 60Z"/><path d="M138 56Q118.2 18 102 42Q120.0 30 138 60Z"/><path d="M138 56Q133.6 8 130 32Q134.0 20 138 60Z"/><path d="M138 56Q151.2 12 162 36Q150.0 24 138 60Z"/><path d="M138 56Q162.2 32 182 56Q160.0 44 138 60Z"/><path d="M138 56Q157.8 58 174 82Q156.0 70 138 60Z"/></g><g class="sway" style="transform-origin:160px 144px;animation-delay:-3s"><path d="M156 144Q155.6 112.1 147 86L151 88Q162.4 115.0 165 144Z"/><path d="M148 86Q122.7 74 102 98Q125.0 86 148 90Z"/><path d="M148 86Q128.2 48 112 72Q130.0 60 148 90Z"/><path d="M148 86Q143.6 38 140 62Q144.0 50 148 90Z"/><path d="M148 86Q161.2 42 172 66Q160.0 54 148 90Z"/><path d="M148 86Q172.2 62 192 86Q170.0 74 148 90Z"/><path d="M148 86Q167.8 88 184 112Q166.0 100 148 90Z"/></g><g class="sway" style="transform-origin:690px 142px;animation-delay:-1.5s"><path d="M686 142Q683.2 90.3 665 48L669 50Q688.8 95.0 695 142Z"/><path d="M666 48Q640.7 36 620 60Q643.0 48 666 52Z"/><path d="M666 48Q646.2 10 630 34Q648.0 22 666 52Z"/><path d="M666 48Q661.6 0 658 24Q662.0 12 666 52Z"/><path d="M666 48Q679.2 4 690 28Q678.0 16 666 52Z"/><path d="M666 48Q690.2 24 710 48Q688.0 36 666 52Z"/><path d="M666 48Q685.8 50 702 74Q684.0 62 666 52Z"/></g><g class="sway" style="transform-origin:645px 144px;animation-delay:-4s"><path d="M641 144Q645.8 113.19999999999999 658 88L662 90Q655.2 116.0 650 144Z"/><path d="M659 88Q633.7 76 613 100Q636.0 88 659 92Z"/><path d="M659 88Q639.2 50 623 74Q641.0 62 659 92Z"/><path d="M659 88Q654.6 40 651 64Q655.0 52 659 92Z"/><path d="M659 88Q672.2 44 683 68Q671.0 56 659 92Z"/><path d="M659 88Q683.2 64 703 88Q681.0 76 659 92Z"/><path d="M659 88Q678.8 90 695 114Q677.0 102 659 92Z"/></g></g>
+<g fill="none" stroke="var(--mute)" stroke-width="1.8" stroke-linecap="round"><path d="M278 44q8 -7 15 0q7 -7 15 0"/><path d="M322 26q5 -5 10 0q5 -5 10 0"/><path d="M506 40q6 -6 12 0q6 -6 12 0"/></g><defs><linearGradient id="ct"><stop offset="0" style="stop-color:var(--accent);stop-opacity:0"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.45"/></linearGradient></defs>
+<g class="plane"><g transform="translate(0 26)">
+<g fill="url(#ct)"><path d="M-26 1Q-130 -1 -230 -4Q-242 2 -230 6Q-130 6 -26 4Z"/><path d="M-8 11Q-100 11 -190 9Q-200 14 -190 18Q-100 16 -8 14Z"/></g>
+<g fill="var(--accent)"><path opacity=".55" d="M4 -5L-12 -15Q-8 -17 -3 -15L16 -5Z"/><path d="M-32 -2L-42 -20Q-37 -22 -33 -19L-18 -5Z"/><path d="M-36 -2C-20 -7 12 -8 27 -5Q39 -2 40 2Q33 7 18 7L-14 5Q-28 3 -36 -2Z"/><path d="M-28 1L-43 6H-34L-18 3Z"/><path d="M2 2L-19 19Q-14 21 -8 18L18 3Z"/><rect x="-8" y="9" width="15" height="6" rx="3"/></g>
+<g fill="var(--bg)"><circle cx="-14" cy="-1" r="1.5"/><circle cx="-8" cy="-1" r="1.5"/><circle cx="-2" cy="-1" r="1.5"/><circle cx="4" cy="-1" r="1.5"/><circle cx="10" cy="-1" r="1.5"/><circle cx="16" cy="-1" r="1.5"/><path d="M28 -4Q34 -3 36 0L28 0Z"/></g><path d="M-30 2Q0 5 36 3" fill="none" stroke="#ffb703" stroke-width="1.6"/></g></g>
+<g transform="translate(562 80)"><g class="heli">
+<g fill="var(--accent)"><path d="M-12 -5L-56 -9V-5L-14 4Z"/><path d="M-52 -8L-63 -23Q-58 -25 -55 -22L-44 -8Z"/><path d="M-18 1C-14 -10 -2 -15 10 -14Q28 -12 30 0Q30 9 18 10H0Q-12 9 -18 1Z"/><path d="M-4 -12Q0 -18 8 -18L12 -13Z"/><rect x="1" y="-22" width="3" height="8"/></g>
+<path fill="var(--bg)" d="M12 -10Q24 -9 26 -1H12ZM1 -9H9V-1H-3Q-3 -6 1 -9Z"/><path d="M-50 -6L-14 -1Q6 6 29 3" fill="none" stroke="#ffb703" stroke-width="1.6"/>
+<path d="M-10 17H21Q28 17 31 12M-2 10l-4 7M15 10l3 7" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="2.5" cy="-23" rx="42" ry="3.5" fill="var(--accent)" opacity=".18"/><path class="rotor" fill="var(--accent)" d="M-40 -24L2 -23.5L45 -22L2 -21.5Z"/><circle cx="2.5" cy="-23" r="2.5" fill="var(--accent)"/>
+<circle cx="-57" cy="-10" r="8" fill="var(--accent)" opacity=".18"/><path class="tail" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" d="M-57 -18V-2"/></g></g><g class="boat"><g><g class="bob">
+<path fill="url(#ct)" d="M-34 6Q-90 3 -170 1Q-180 7 -170 13Q-90 10 -34 10Z"/>
+<g fill="var(--accent)"><path d="M-36 -2L30 -4Q46 -3 56 -7Q48 8 28 11H-30Q-36 8 -36 -2Z"/><path d="M-12 -4L-2 -14Q10 -16 20 -12L30 -4Z"/><path d="M-32 -2V-9H-23L-20 -2Z"/></g>
+<path fill="var(--bg)" d="M-6 -5L1 -11H8V-5ZM11 -11Q17 -11 23 -5H11Z"/><path d="M-35 3Q10 5 50 -2" fill="none" stroke="#ffb703" stroke-width="1.8"/>
+<path d="M-40 13q10 -4 20 0t20 0t20 0t20 0" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".6"/></g></g></g></svg>
+<details class="res tabmenu"><summary>Now playing: <span>Killer</span></summary><nav class="bar" role="tablist"><button role="tab" id="tab-k" aria-selected="true" aria-controls="killer">Killer</button><button role="tab" id="tab-chaos" aria-selected="false" aria-controls="p-chaos" data-c="chaos">Mayhem</button><button role="tab" id="tab-r" aria-selected="false" aria-controls="robberies" data-c="rob">Robberies</button><button role="tab" id="tab-gear" aria-selected="false" aria-controls="p-gear" data-c="gear">Gearhead</button><button role="tab" id="tab-shop" aria-selected="false" aria-controls="p-shop" data-c="shop">Chop Shop</button><button role="tab" id="tab-sea" aria-selected="false" aria-controls="p-sea" data-c="sea">Sea &amp; Sky</button><button role="tab" id="tab-storm" aria-selected="false" aria-controls="p-storm" data-c="storm">Storm &amp; Swamp</button><button role="tab" id="tab-fish" aria-selected="false" aria-controls="p-fish" data-c="fish">Gone Fishing</button><button role="tab" id="tab-hunt" aria-selected="false" aria-controls="p-hunt" data-c="hunt">Wild Hunt</button><button role="tab" id="tab-night" aria-selected="false" aria-controls="p-night" data-c="night">After Dark</button><button role="tab" id="tab-game" aria-selected="false" aria-controls="p-game" data-c="game">Game Night</button><button role="tab" id="tab-chill" aria-selected="false" aria-controls="p-chill" data-c="chill">Off the Clock</button><button role="tab" id="tab-role" aria-selected="false" aria-controls="p-role" data-c="role">Roleplay</button><button role="tab" id="tab-trip" aria-selected="false" aria-controls="p-trip" data-c="trip">Road Trip</button><button role="tab" id="tab-run" aria-selected="false" aria-controls="p-run" data-c="run">Challenge Run</button><button role="tab" id="tab-hunt2" aria-selected="false" aria-controls="p-hunt2" data-c="hunt2">Scavenger Hunt</button><button role="tab" id="tab-cash" aria-selected="false" aria-controls="p-cash" data-c="cash">Money Maker</button></nav></details>
+<div class="surprise"><button id="rnd">🎲 Surprise me</button><details class="res"><summary>Other resources</summary>
+<a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">Leonida map ↗</a>
+<a href="https://wheelofnames.io/" target="_blank" rel="noopener">Location spinner ↗</a>
+<a href="https://wheelofnames.io/tools/gta-6-activity-wheel" target="_blank" rel="noopener">Other activities wheel ↗</a>
+</details></div>
+<div id="killer" role="tabpanel" aria-labelledby="tab-k">
+<h1>Leonida killer</h1>
+<p>GTA 6 challenge. Draw a contract, lock the cards you like, redraw the rest.</p>
+<div class="bar"><button class="go" id="all">Draw</button><button id="simple">Simple mode</button><button id="full">Show all cards</button></div>
+<fieldset><legend>Targets in the draw</legend><div class="types"><label><input type="checkbox" id="kPeople" checked>Random people</label><label><input type="checkbox" id="kHouses" checked>Houses</label><label><input type="checkbox" id="kMine" checked>My own targets</label></div></fieldset>
+<div class="bar" id="gone"></div>
+<div class="grid" id="grid"></div>
+<h2>Case file</h2>
+<p>Score each contract when you finish. Clean is 3 points, seen is 1, busted or wasted loses 2. The bonus goal adds 2.</p>
+<div class="bar"><button data-p="3">Clean</button><button data-p="1">Seen</button><button data-p="-2">Busted or wasted</button><button id="bon" aria-pressed="false">Bonus done</button><button id="reset">Reset score</button></div>
+<div id="score" aria-live="polite"></div>
+<ol id="log" reversed></ol>
+<h2>Your own targets</h2>
+<p>Add a house, a spot or a description. They get mixed into the target cards and stay on this device.</p>
+<form class="row" id="f"><input id="t" placeholder="e.g. yellow house with a boat out front" aria-label="New target"><button>Add</button></form>
+<ul id="mine"></ul>
+</div>
+<div id="robberies" role="tabpanel" aria-labelledby="tab-r" hidden><h1>Leonida robberies</h1>
+<p>Pick which jobs you've unlocked, draw a score, lock what you like, redraw the rest.</p>
+<div class="bar"><button class="go" id="rAll">Draw</button><button id="rSimple">Simple mode</button><button id="rFull">Show all cards</button></div>
+<fieldset><legend>Jobs in the draw</legend><div id="rTypes" class="types"></div></fieldset>
+<div class="bar" id="rGone"></div>
+<div class="grid" id="rGrid"></div>
+<h2>Take log</h2>
+<p>Enter what you walked away with. Use 0 if the job went wrong.</p>
+<form class="row" id="rForm"><input id="rCash" type="number" min="0" step="1" placeholder="Cash from this job" aria-label="Cash from this job"><button>Log job</button><button type="button" id="rUndo">Remove last</button></form>
+<div id="rTotal" aria-live="polite"></div>
+<ol id="rLog" reversed></ol></div>
+<div id="p-shop" role="tabpanel" aria-labelledby="tab-shop" hidden></div>
+<div id="p-gear" role="tabpanel" aria-labelledby="tab-gear" hidden></div>
+<div id="p-night" role="tabpanel" aria-labelledby="tab-night" hidden></div>
+<div id="p-chill" role="tabpanel" aria-labelledby="tab-chill" hidden></div>
+<div id="p-hunt" role="tabpanel" aria-labelledby="tab-hunt" hidden></div>
+<div id="p-chaos" role="tabpanel" aria-labelledby="tab-chaos" hidden></div>
+<div id="p-sea" role="tabpanel" aria-labelledby="tab-sea" hidden></div>
+<div id="p-storm" role="tabpanel" aria-labelledby="tab-storm" hidden></div>
+<div id="p-fish" role="tabpanel" aria-labelledby="tab-fish" hidden></div>
+<div id="p-game" role="tabpanel" aria-labelledby="tab-game" hidden></div>
+<div id="p-role" role="tabpanel" aria-labelledby="tab-role" hidden></div>
+<div id="p-trip" role="tabpanel" aria-labelledby="tab-trip" hidden></div>
+<div id="p-run" role="tabpanel" aria-labelledby="tab-run" hidden></div>
+<div id="p-hunt2" role="tabpanel" aria-labelledby="tab-hunt2" hidden></div>
+<div id="p-cash" role="tabpanel" aria-labelledby="tab-cash" hidden></div>
+</main>
+<script>
+const P=a=>a[Math.random()*a.length|0];
+const looks=["blue shirt","red tank top","Hawaiian shirt","black hoodie","white polo","neon swimwear","camo jacket","business suit","yellow sundress","basketball jersey","leather vest","orange work vest"];
+const hair=["short hair","long hair","bald head","ponytail","bright dyed hair","a ball cap","curly hair","a mohawk","sunglasses","a big beard"];
+const doing=["on their phone","jogging","smoking outside","fishing","leaving a store","dancing","filming themselves","walking a dog","pumping gas","sunbathing"];
+const houses=["Pink house","Trailer with junk in the yard","Waterfront mansion","Stilt house","Apartment with a balcony","Run-down farmhouse","House with a pool","House with a boat in the driveway","Blue house with a fence","Cabin in the woods"];
+const areas=["Vice City","the Leonida Keys","Grassrivers","Port Gellhorn","Ambrosia","Mount Kalaga"];
+const custom=(()=>{try{return JSON.parse(localStorage.getItem("targets"))||[]}catch(e){return[]}})();
+const who=()=>P(["Jason","Lucia","Duo"]);
+const cars=["'70 Vapid Ganado","'72 Declasse Tulip","'97 Maibatsu Penumbra","Imponte Phoenix","'85 Dinka Blista","'85 Übermacht Sentinel","Willard Grouse","Vapid Speedo van","Karin Contender pickup","Vapid Stanier","Canis Mesa","Gallivanter Baller","Vapid Dominator","Obey Animus","Maibatsu Sanchez dirt bike","Western Nightblade","Any beat-up sedan","Any pickup","Any van","Any supercar","Any muscle car","Any motorcycle","Any boat","Whatever you can steal first","No car, on foot"];
+const melee=["Hunting knife","Switchblade","Brass knuckles","Baton","Baseball bat","Golf club","Hammer","Wrench","Pool cue","Fists"];
+const guns=["Girardi ES9","Klose K17","Duke 1922","Nipper .38","Duke Mustang .357","Wortham W-10","BZI Vatra","Vom Feuer VF5","Moreland 850 shotgun","Shrewsbury Drifter shotgun","Duke 556 rifle","Wortham W-22 rifle","Laird 350 sniper","Coil Shocker"];
+const hows=["Stalk them on foot, strike when nobody's around","Wait in your parked car until they pass","Follow their car until they stop","Long range from a high spot","Drive-by","Lure them somewhere quiet by starting a fight","In and out in under a minute","Walk up casually, then strike","Chase them down"];
+const duo=["Lucia drives, Jason does the hit","Jason drives, Lucia does the hit","One is lookout, one goes in","Both go in together","Switch characters halfway through"];
+const twists=["No police stars allowed","Change outfits before and after","Wear a mask the whole time","One bullet or one swing only","First-person view only","No minimap","No twist"];
+const weapon=()=>{const r=Math.random();return r<.35?P(melee):r<.65?P(guns):r<.9?P(guns)+" + "+P(melee):"Your choice, but melee only"};
+const target=()=>{const a=P(areas),pool=[];
+const add=(n,f)=>{for(let i=0;i<n;i++)pool.push(f)};
+if(kPeople.checked)add(4,()=>"Adult in a "+P(looks)+" with "+P(hair)+", "+P(doing)+", "+a);
+if(kHouses.checked)add(2,()=>P(houses)+" in "+a+" (whoever's home, adults only)");
+if(kMine.checked&&custom.length)add(4,()=>P(custom));
+return pool.length?P(pool)():"Tick a target type above, or add your own target below"};
+const tops=["black hoodie","white tank top","loud Hawaiian shirt","leather jacket","plain gray tee","suit jacket","denim vest","tracksuit top","fishing shirt","rain jacket"];
+const bottoms=["ripped jeans","cargo shorts","black pants","sweatpants","swim trunks or bikini bottoms","slacks"];
+const extras=["ski mask","bandana over the face","aviator shades","trucker cap","gloves","bucket hat","fresh haircut first","nothing extra"];
+const look=()=>P(tops)+", "+P(bottoms)+", "+P(extras);
+const outfit=()=>{const w=player();return w==="Duo"?"Jason: "+look()+". Lucia: "+look():look()};
+const whens=["Sunrise","High noon","Sunset","Right after dark","Around 3 AM","Next time it rains (or midnight)"];
+const prep=["Eat a meal first","Hit the gym first","Steal a fresh car for the job","Buy the weapon that same day","Scout the target for one in-game hour","Change your haircut","Take a phone photo of the location","No prep, go now"];
+const away=["Calmly walk off, no running","Escape by boat","Swap to a second car","Drive to a safehouse and lay low","Head into the swamp or countryside","Ditch the car in water","Blend into a crowd","Change clothes before going home"];
+const calling=["Honk twice as you leave","Always park facing the exit","Put your weapon away before moving","Play the same radio station every time","Do a slow drive past the scene later","Buy a snack right after","Never run","Wear one item in the same color every time"];
+const bonus=["Zero witnesses","Never get a single police star","Finish in under 5 in-game hours","Don't damage your car","Don't switch weapons","No GPS waypoint","Get home without being chased"];
+const player=()=>off.includes("Play as")?"":cards[1].v.textContent;
+let off=(()=>{try{return JSON.parse(localStorage.getItem("off"))||[]}catch(e){return[]}})();
+const val=n=>{const c=cards.find(c=>c.name===n);return c&&!c.c.hidden?c.v.textContent:""};
+const noCar=()=>/No car|boat|motorcycle|bike|Nightblade/i.test(val("Ride")),onFoot=()=>/No car/.test(val("Ride"));
+const howFor=()=>{const w=val("Weapon"),range=/sniper|rifle/i.test(w),gun=guns.some(g=>w.includes(g));return hows.filter(h=>!(h.startsWith("Long range")&&w&&!range)&&!(h==="Drive-by"&&(onFoot()||(w&&!gun)))&&!(/parked car|their car/.test(h)&&noCar()))};
+const duoFor=()=>duo.filter(d=>!(onFoot()&&/drives/.test(d)));
+const defs=[["Target",target],["Play as",who],["Outfit",outfit],["Ride",()=>P(cars)],["Weapon",weapon],["Prep",()=>P(prep.filter(x=>!(onFoot()&&/car/.test(x))))],["Strike when",()=>P(whens)],["How",()=>{const w=player();return w==="Duo"?P(duoFor())+". "+P(howFor()):P(howFor())}],["Getaway",()=>P(away.filter(x=>!(onFoot()&&/second car|Ditch the car/.test(x))))],["Twist",()=>P(twists)],["Signature",()=>P(calling)],["Bonus goal",()=>P(bonus)]];
+const cards=defs.map(([n,fn],i)=>{const c=document.createElement("section");c.className="c";c.innerHTML="<b>"+n+"</b><div aria-live='polite'></div><span class='row'><button>Redraw</button><button aria-pressed='false'>Lock</button><button>Hide</button></span>";grid.append(c);const v=c.querySelector("div"),[r,l,x]=c.querySelectorAll("button");const o={v,c,name:n,x,locked:false,roll:()=>v.textContent=fn()};r.onclick=()=>{o.roll();if(["Play as","Ride","Weapon"].includes(n))sync()};l.onclick=()=>{o.locked=!o.locked;l.setAttribute("aria-pressed",o.locked);l.textContent=o.locked?"Locked":"Lock";r.disabled=o.locked};return o});
+const sync=()=>cards.forEach(c=>{if(["Outfit","How","Prep","Getaway"].includes(c.name)&&!c.locked)c.roll()});
+const draw=()=>{cards.forEach(c=>c.locked||c.roll());sync()};
+all.onclick=draw;
+const save=()=>{try{localStorage.setItem("targets",JSON.stringify(custom))}catch(e){}};
+const list=()=>{mine.replaceChildren(...custom.map((x,i)=>{const li=document.createElement("li"),b=document.createElement("button");li.textContent=x+" ";b.textContent="Remove";b.onclick=()=>{custom.splice(i,1);save();list()};li.append(b);return li}))};
+f.onsubmit=e=>{e.preventDefault();const x=t.value.trim();if(x){custom.push(x);t.value="";save();list()}};
+let hist=(()=>{try{return JSON.parse(localStorage.getItem("log"))||[]}catch(e){return[]}})();
+const show=()=>{try{localStorage.setItem("log",JSON.stringify(hist))}catch(e){}
+const n=hist.reduce((a,h)=>a+h.p,0),rank=n>=40?"Leonida legend":n>=20?"Most wanted":n>=8?"Local rumor":"Amateur";
+score.textContent="Score "+n+" · "+hist.length+" contracts · Rank: "+rank;
+log.replaceChildren(...hist.slice().reverse().map(h=>{const li=document.createElement("li");li.textContent=h.t+" ("+(h.p>0?"+":"")+h.p+")";return li}))};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const done=bon.getAttribute("aria-pressed")==="true";hist.push({t:off.includes("Target")?"Contract":cards[0].v.textContent,p:+b.dataset.p+(done?2:0)});bon.setAttribute("aria-pressed","false");show()});
+bon.onclick=()=>bon.setAttribute("aria-pressed",bon.getAttribute("aria-pressed")!=="true");
+let armed=false;reset.onclick=()=>{if(!armed){armed=true;reset.textContent="Click again to reset";return}armed=false;reset.textContent="Reset score";hist=[];show()};
+show();const apply=()=>{try{localStorage.setItem("off",JSON.stringify(off))}catch(e){}
+cards.forEach(c=>c.c.hidden=off.includes(c.name));
+bon.hidden=off.includes("Bonus goal");if(bon.hidden)bon.setAttribute("aria-pressed","false");
+gone.replaceChildren(...off.map(n=>{const b=document.createElement("button");b.textContent="Show "+n;b.onclick=()=>{off=off.filter(y=>y!==n);apply();sync()};return b}))};
+cards.forEach(c=>c.x.onclick=()=>{off.push(c.name);apply();sync()});
+simple.onclick=()=>{off=defs.map(d=>d[0]).filter(n=>!["Target","Play as","Ride","Weapon"].includes(n));apply()};
+full.onclick=()=>{off=[];apply();sync()};
+list();draw();apply();
+const tabs=[...document.querySelectorAll("[role=tab]")];
+tabs.forEach(t=>t.onclick=()=>tabs.forEach(o=>{const on=o===t;o.setAttribute("aria-selected",on);document.getElementById(o.getAttribute("aria-controls")).hidden=!on;if(on)document.body.className=o.dataset.c||""}));
+</script>
+<script>
+(()=>{
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const L=t=>t.split("|");
+const jobs={
+"Convenience store":["A store in {area}"],
+"Pawn shop (Ch 2+)":L("Florence & Co., Ambrosia|Timeless Peculiars, Watson Bay|Hamlet Pawn|Ernesto's Pawn, Southside|Dorado Pawn Shop, Rockridge|Pawn City, Salton|Casa de Empeño, Ocean Beach|Avery Pawn, Port Gellhorn|Buck's Jewelry & Pawn, Port Gellhorn"),
+"Jewelry smash and grab (Ch 3+)":L("Blanc & Giroux, Decor District|Akoya Jewelers, Ocean Beach|Icegem, Downtown|Donovan Banks & Co., Peacock Bay|Brilliant Cuts, Belville|Victoria Lee Jeweler, Capri|Crown Jewels, Balsero|The Siren's Chest, Key Lento|Plush, Tequesta"),
+"Payday loan (Ch 3+)":L("Little Cuba payday loans|Southside payday loans|Rockridge payday loans|Quick Buck, La Perle|Quick Buck, Hamlet|Payline Loans 247, Hamlet|Cash Flow, Port Gellhorn"),
+"Small bank (Ch 3+)":L("Lombank, Bayside|Fleeca, Key Lento|Fleeca, Washington Beach|Gibson Brothers Bank, Capri|Druthers State Bank, Belville|ShoreFront, Ambrosia|ShoreFront, Downtown|Lombank, Peacock Bay"),
+"Bank vault (late Ch 4+)":L("Lombank Downtown|Lombank Ocean Beach|Fleeca VCIA|Fleeca Downtown|Fleeca Tequesta|ShoreFront Ocean Beach"),
+"Criminal hideout":L("Fishing Shacks, Wetman Bay|Sunrise RV Park, Grassrivers|Manatee Motel, south of Hamlet|Kingpin Bowling, Port Gellhorn|June Warehouse, Port Gellhorn|La Cascara Motel, Port Gellhorn|Brooks Boatworks, coast north of La Cascara|Stash House, north of Port Gellhorn|Nova Auto Junkyard, Hamlet|Weed Grow, Lummox County|Palmer Fishing Warehouse, Bobcat Key|Watson Bay Safehouse|Farm Fix Meth Lab, Leonard County|Biker Hideout, east of Ambrosia|Hog Stars Garage, Ambrosia|Irons Building Supply, Ambrosia|Sound4Sound Studio, La Perle|La Perle Trap House|Illegal Sneaker Trade, La Perle|Janjak's Garage, La Perle|Parlor Apartments, Rockridge|Southside Trap House (Ultimate Edition)|Kamar Devon Community Center, Southside (Ultimate Edition)|Casa Guardia, Little Cuba|Saber Shipping Yard, Little Cuba|Saber Shipping Facility, Balsero|Exotic Animals Front|Mill Station Radar Base, Grassrivers|Industrial Weed Grow, Mariana County|Backroom Weed Front, Port Gellhorn|Walker Farm, Frogswater|Gas Station Meth Front, Emerald Springs|Carter Mining Boathouse, Bonanza|Leonida Carrier Warehouse, Balsero|Slator Towing, Salton|Cigar Import Front, La Perle|Chatfield Storage, Waxman Island|Supercar crooks, Port of Vice City|Ocean Beach Lab|Vespucci Mansion"),
+"Aircraft theft":L("Steal a plane|Steal a helicopter"),
+"Armored truck":L("Ocean Beach loop, past the Lombanks|City loop through Downtown, Little Cuba, Salton, VCIA and Tequesta"),
+"Box trucks and containers":L("Cut open a parked box truck in {area}|Cut open a Scoop container in {area}"),
+"ATM rip-out":["An outside ATM in {area}"],
+"Street mugging":["An adult passerby in {area}"],
+"Car theft":L("Steal a car for Randy's Wish List|Boost a supercar|Carjack only ugly cars|Steal a supercar in Vice City|Steal a work truck in {area}|Steal a boat in the Leonida Keys|Steal a motorcycle in {area}")};
+const tools={"Armored truck":"Sticky bomb on the rear doors, deal with the guard, grab the bags","Box trucks":"Cut it open with the bandsaw","Aircraft":"Get in, take off and land it somewhere safe","Criminal hideout":"Clear out the crooks, then grab the valuables and any safe","Pawn shop":"Smash the cases, then hit the back safe","Jewelry":"Smash the cases, then crack the back safe. Snap gun for the back door if you have it","Payday":"Hold up the teller, then empty the back safe. Bring the Dye Pack Jammer","Small bank":"Take both the drawer and the safe. Bring the Dye Pack Jammer","Bank vault":"Tail a security van, go in while the vault is open. Expect four stars","ATM":"Winch truck or sticky bomb","Convenience":"Gun on the clerk, grab the register","Street":"Fists or a knife, then walk off","Car":"Take it and deliver it to your safehouse"};
+const styles={
+Loud:{wear:L("Ski mask, leather jacket, work boots|Bandana, tank top, cargo pants|Hockey-style mask, tracksuit|Balaclava, all black, gloves"),gun:()=>P(guns),plan:L("Walk in the front, weapons out|Crash in fast, out in under a minute|One controls the room while one grabs|Fire a warning shot, then go")},
+Quiet:{wear:L("Hoodie, cap, plain jeans|Plain gray tee, sunglasses|Delivery-style work shirt and cap|Windbreaker, gloves"),gun:()=>"Pistol, keep it holstered until needed",plan:L("Wait for the place to empty|No shots fired|Threaten only, hurt nobody|Keep calm and keep it short")},
+Stealthy:{wear:L("All black, gloves, mask|Dark hoodie, soft shoes|Navy coveralls, beanie"),gun:()=>P(["No weapon","Knife only","Coil Shocker"]),plan:L("Back door only|Get out before the alarm|Never be seen by a witness|Scout it before you go in")},
+Smart:{wear:L("Business suit, shades|Tourist shirt, bucket hat|Gym clothes and a duffel bag"),gun:()=>"Concealed pistol",plan:L("Scout it, leave, come back an hour later|Park the getaway car a block away|Change clothes right after|Have a second car waiting")}};
+const crew=()=>rOff.includes("Crew")?"":cards.Crew.v.textContent;
+const style=()=>styles[cards.Style.v.textContent]||styles.Quiet;
+const outdoor=()=>/^(ATM|Street|Car theft|Aircraft|Armored|Box)/.test(cards.Job.type||"");
+let types=load("rTypes",Object.keys(jobs));
+types=types.map(t=>t==="Gang "+"hideout"?"Criminal hideout":t);
+if(!load("rHide",0)){if(!types.includes("Criminal hideout"))types.push("Criminal hideout");keep("rTypes",types);keep("rHide",1)}
+if(!load("rAir",0)){if(!types.includes("Aircraft theft"))types.push("Aircraft theft");keep("rTypes",types);keep("rAir",1)}
+if(!load("rTruck",0)){["Armored truck","Box trucks and containers"].forEach(k=>{if(!types.includes(k))types.push(k)});keep("rTypes",types);keep("rTruck",1)}
+let rOff=load("rOff",[]);
+const job=()=>{const t=Object.keys(jobs).filter(k=>types.includes(k));if(!t.length)return"Tick at least one job type above";const k=P(t);cards.Job.type=k;return k.split(" (")[0]+": "+P(jobs[k]).replace("{area}",P(areas))};
+const defs=[["Job",job],["Style",()=>P(Object.keys(styles))],["Crew",()=>P(["Jason","Lucia","Duo"])],
+["How to hit it",()=>{const k=Object.keys(tools).find(x=>(cards.Job.type||"").startsWith(x));return k?tools[k]:"Pick a job first"}],
+["Plan",()=>P(outdoor()?L("Wait until nobody is around|Be gone in under a minute|Scout the area first|Have the getaway ride running|Keep your face covered"):style().plan)+(crew()==="Duo"?". "+P(["Lucia drives, Jason goes in","Jason drives, Lucia goes in","Both go in","One watches the door"]):"")],
+["Clothes",()=>crew()==="Duo"?"Jason: "+P(style().wear)+". Lucia: "+P(style().wear):P(style().wear)],
+["Weapon",()=>/^(Payday|Convenience)/.test(cards.Job.type||"")?"Pistol":style().gun()],["Ride",()=>P(cars)],
+["Strike when",()=>P(L("Sunrise|High noon|Sunset|Right after dark|Around 3 AM"))],
+["Getaway",()=>P(L("Boat|Swap cars once|Drive to a safehouse and lay low|Into the countryside|Change clothes and walk|Highway sprint"))],
+["Twist",()=>P(L("No twist|No GPS waypoint|First-person view only|One duffel bag, leave the rest|60 second limit inside|Must use the first car you see|No hurting anyone").filter(x=>!(outdoor()&&/duffel|inside/.test(x))))],
+["Bonus goal",()=>P(L("Zero police stars|No shots fired|Don't damage the getaway car|No witnesses report you|Home without a chase"))]];
+const cards={};
+const links={Job:["How to hit it","Plan","Weapon","Twist"],Style:["Plan","Clothes","Weapon"],Crew:["Plan","Clothes"]};
+const roll=n=>{const c=cards[n];if(!c.locked)c.v.textContent=c.fn()};
+const drawAll=()=>["Job","Style","Crew",...defs.map(d=>d[0]).filter(n=>!["Job","Style","Crew"].includes(n))].forEach(roll);
+const apply=()=>{keep("rOff",rOff);defs.forEach(([n])=>cards[n].el.hidden=rOff.includes(n));
+rGone.replaceChildren(...rOff.map(n=>{const b=document.createElement("button");b.textContent="Show "+n;b.onclick=()=>{rOff=rOff.filter(y=>y!==n);apply();roll(n)};return b}))};
+defs.forEach(([n,fn])=>{const el=document.createElement("section");el.className="c";el.innerHTML="<b>"+n+"</b><div aria-live='polite'></div><span class='row'><button>Redraw</button><button aria-pressed='false'>Lock</button><button>Hide</button></span>";rGrid.append(el);
+const [r,l,x]=el.querySelectorAll("button"),c=cards[n]={el,fn,v:el.querySelector("div"),locked:false};
+r.onclick=()=>{roll(n);(links[n]||[]).forEach(roll)};
+l.onclick=()=>{c.locked=!c.locked;l.setAttribute("aria-pressed",c.locked);l.textContent=c.locked?"Locked":"Lock";r.disabled=c.locked};
+x.onclick=()=>{rOff.push(n);apply();(links[n]||[]).forEach(roll)}});
+Object.keys(jobs).forEach(k=>{const lab=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.checked=types.includes(k);i.onchange=()=>{types=i.checked?[...types,k]:types.filter(y=>y!==k);keep("rTypes",types)};lab.append(i,k);rTypes.append(lab)});
+rAll.onclick=drawAll;
+rSimple.onclick=()=>{rOff=defs.map(d=>d[0]).filter(n=>!["Job","Style","Crew","Weapon"].includes(n));apply()};
+rFull.onclick=()=>{rOff=[];apply();drawAll()};
+let takes=load("rTakes",[]);
+const show=()=>{keep("rTakes",takes);rTotal.textContent="Total take $"+takes.reduce((a,t)=>a+t.p,0).toLocaleString("en-US")+" · "+takes.length+" jobs";
+rLog.replaceChildren(...takes.slice().reverse().map(t=>{const li=document.createElement("li");li.textContent=t.j+": $"+t.p.toLocaleString("en-US");return li}))};
+rForm.onsubmit=e=>{e.preventDefault();if(rCash.value==="")return;takes.push({j:cards.Job.v.textContent,p:Math.max(0,+rCash.value)});rCash.value="";show()};
+rUndo.onclick=()=>{takes.pop();show()};
+apply();drawAll();show();
+})();
+</script>
+<script>
+(()=>{
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const L=t=>t.split("|");
+const who=()=>P(["Jason","Lucia","Duo"]);
+const deck=({id,title,intro,main,legend,groups,extra,simple})=>{
+const box=document.getElementById("p-"+id);
+box.innerHTML="<h1>"+title+"</h1><p>"+intro+"</p><div class='bar'><button class='go'>Draw</button><button>Simple mode</button><button>Show all cards</button></div><fieldset><legend>"+legend+"</legend><div class='types'></div></fieldset><div class='bar'></div><div class='grid'></div>";
+const [go,simp,full]=box.querySelector(".bar").querySelectorAll("button"),gone=box.querySelectorAll(".bar")[1],grid=box.querySelector(".grid"),tbox=box.querySelector(".types");
+const skip=load(id+"Skip",[]);let types=Object.keys(groups).filter(k=>!skip.includes(k)),off=load(id+"Off",[]);
+const cur={group:"",tag:""},cards={};
+const pickMain=()=>{const t=Object.keys(groups).filter(k=>types.includes(k));if(!t.length){cur.group=cur.tag="";return"Tick at least one box above"}cur.group=P(t);const [text,tag]=P(groups[cur.group]).split("~");cur.tag=tag||"";cur.text=text;return text};
+const defs=[[main,pickMain],...extra.map(([n,f])=>[n,()=>f(cur)])];
+const roll=n=>{const c=cards[n];if(!c.locked)c.v.textContent=c.fn()};
+const after=n=>{if(n===main)extra.forEach(e=>e[2]&&roll(e[0]))};
+const draw=()=>defs.forEach(d=>roll(d[0]));
+const apply=()=>{keep(id+"Off",off);defs.forEach(([n])=>cards[n].el.hidden=off.includes(n));
+gone.replaceChildren(...off.map(n=>{const b=document.createElement("button");b.textContent="Show "+n;b.onclick=()=>{off=off.filter(y=>y!==n);apply();roll(n)};return b}))};
+defs.forEach(([n,fn])=>{const el=document.createElement("section");el.className="c";el.innerHTML="<b>"+n+"</b><div aria-live='polite'></div><span class='row'><button>Redraw</button><button aria-pressed='false'>Lock</button><button>Hide</button></span>";grid.append(el);
+const [r,l,x]=el.querySelectorAll("button"),c=cards[n]={el,fn,v:el.querySelector("div"),locked:false};
+r.onclick=()=>{roll(n);after(n)};
+l.onclick=()=>{c.locked=!c.locked;l.setAttribute("aria-pressed",c.locked);l.textContent=c.locked?"Locked":"Lock";r.disabled=c.locked};
+x.onclick=()=>{off.push(n);apply()}});
+Object.keys(groups).forEach(k=>{const lab=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.checked=types.includes(k);i.onchange=()=>{types=i.checked?[...types,k]:types.filter(y=>y!==k);keep(id+"Skip",Object.keys(groups).filter(y=>!types.includes(y)))};lab.append(i,k);tbox.append(lab)});
+go.onclick=draw;
+simp.onclick=()=>{off=defs.map(d=>d[0]).filter(n=>n!==main&&!simple.includes(n));apply()};
+full.onclick=()=>{off=[];apply();draw()};
+apply();draw()};
+const card=(n,list)=>[n,()=>P(L(list))];
+
+deck({id:"gear",title:"Leonida gearhead",intro:"Racing, mud, stunts and anything with an engine.",main:"Event",legend:"Events in the draw",
+groups:{"Track racing":L("Circuit race at Gellhorn International Raceway|Time trial at Gellhorn International Raceway|Drag race at Gellhorn|Elimination race at Boone Speedway"),
+"Demolition":L("Demolition derby at Ambrosia Raceway Park"),
+"Off-road":L("Mud Club race, Kelly County|Thrillbilly Mud Club air time run|Dirt track racing|Motocross|Animal Crackers off-road, Grayson|Animal Crackers off-road, Redshaw's|Animal Crackers off-road, Big Pine|Off-road up the steepest hill|Make your own trail up Mount Kalaga"),
+"Street":L("Hit 'N Run street race, Vice City|Point to point race, Vice City to the Keys|E-scooter race|Outrun the police with 3 stars"),
+"Garage and meets":L("Car or bike meet|Collect one rare car model|Scan vehicles"),
+"Stunts":L("Stunt jump hunt|Fly under bridges|BMX stunt run, Hamlet|Cycling trial|Motocross stunt run, Waning Sands|Beat your longest wheelie|Train surfing or chasing a train|Recreate a movie car chase"),
+"Drones, RC and water":L("Top Fun drone race|RC racing|Boat race around the Keys|Boat race through the mangroves|Airboat run through Grassrivers")},
+extra:[["Play as",who],["Ride",c=>/Street|Point to point|Outrun|own trail|steepest|Stunt jump|under bridges/.test(c.text)&&!/E-scooter/.test(c.text)?P(cars.filter(x=>!/boat|on foot/i.test(x))):"Whatever the event calls for",1],card("Rule","No rule|First-person view only|No brakes until the last corner|Stock vehicle, no upgrades|No crashing|Radio stays on one station"),card("Stakes","Win or restart|Loser buys food|Beat your best time|Finish without flipping|Top 3 counts")],simple:["Ride"]});
+
+const m=(shop,t)=>L(t).map(x=>x+"~"+shop);
+deck({id:"shop",title:"Leonida chop shop",intro:"Builds, project cars and rusty finds.",main:"Project",legend:"Projects in the draw",
+groups:{"Tuner":m("Vice Auto Customs, Balsero","Street racer|Drift build|Sleeper that looks stock"),
+"Off-road":[...m("Wasteland Off-Road, north of Port Gellhorn","Lifted mud truck|Swamp rig|Trail crawler"),...m("One-Eyed Willie's (Ultimate Edition)","Off-road build with a hand-painted livery")],
+"Muscle":m("Capri Classic, Mariana County","Street muscle car|Drag strip muscle car"),
+"Luxury":m("Euroform Automotive, Little Cuba","Clean executive sedan|Flashy supercar|Loaded luxury SUV"),
+"Lowrider":m("Lowballers Customs, Balsero","Show lowrider|Cruising lowrider"),
+"Donk (Ultimate Edition)":m("Rideout Customs, Crosstown","Big-rim donk"),
+"Hot rod":m("Stockyard Speedshop, North Stockyard","Classic hot rod"),
+"Retro":m("Coastal Auto Care, near Key Lento","Retro cruiser|Period-correct classic"),
+"Racing":m("Whisler Motorsport, Port Gellhorn","Race car"),
+"Sports bike":m("Two Wheel Fury, west of Southside","Sports bike build"),
+"Dirt bike":m("Dirt Merchants, south of Port Gellhorn","Dirt bike build"),
+"Chopper":m("Ledford Motorcycle Workshop, near Grayson","Chopper build"),
+"Wraps and liveries":m("Vice Vinyl, South Stockyard","Wrap and livery makeover"),
+"No category":m("Any mod shop","Work van build|Any car without a specialty"),
+"Project car wrecks":m("Fix it up, then customize it","'67 Sirius Transgressor: behind Dirt Merchants, Port Gellhorn|'70 Vapid Riata: abandoned gas station on Old Fort Road|'64 Declasse Mamba GT: garage in an Ambrosia alley|Reynolds Kit Car: Willie's Service Center, Salton"),
+"Rusty finds":m("Any mod shop, to take the rust off","Find a rusty old car in Port Gellhorn|Find a rusty old car in Ambrosia|Find a rusty old car in Grassrivers|Find a rusty old car in the Keys|Keep the next rusty car you see")},
+extra:[["Shop",c=>c.tag||"Tick a project type first",1],["Who",who],card("Color","Black|White|Candy red|Teal|Hot pink|Gold|Primer gray|Two-tone|Keep the original"),card("Extra","New wheels|Window tint|Engine upgrade|Loud exhaust|Custom plate|Livery or decals|Nothing else"),card("Then","Take it to a car meet|Race it|Cruise Ocean Beach|Park it and take a photo|Drive it to the Keys|Take it off-road")],simple:["Shop"]});
+const r=(look,ride,rule,t)=>t+"~"+[look,ride,rule].join(";");
+const part=i=>c=>c.tag.split(";")[i]||"Tick a role type first";
+deck({id:"role",title:"Leonida roleplay",intro:"Be someone else for a session.",main:"Role",legend:"Roles in the draw",
+groups:{"Working life":[r("Plain polo and slacks","Any sedan","Drive people around and obey the lights","Taxi driver"),r("Work shirt and boots","Any pickup","Only do what a day job would let you","Construction worker"),r("Fishing shirt and cap","A boat","Live off what you catch","Fisherman")],
+"Visitors":[r("Hawaiian shirt and bucket hat","Any convertible or sedan","Photos only, no fighting","Tourist"),r("Loud beach outfit","A motorcycle","Hit a bar or beach every few hours","Spring breaker")],
+"Outlaws":[r("Suit and shades","Muscle car","Never fire a shot","Getaway driver"),r("Leather jacket","Motorcycle","Ride with the radio up and finish every fight","Outlaw biker"),r("Black hoodie and gloves","A plain old car","Only take jobs after dark","Night thief")],
+"Off the grid":[r("Camo jacket","Off-road truck","Stay out of the city","Swamp hermit"),r("Tank top and cargo pants","Airboat or quad","Sleep far from town and hunt your food","Survivalist")],
+"Lawful-ish":[r("Dark jacket and jeans","Any muscle car","Track one target and bring them down","Bounty hunter"),r("Plain tee and cap","Any van","Help strangers you come across","Good Samaritan")]},
+extra:[["Outfit",part(0),1],["Ride",part(1),1],["House rule",part(2),1],["Who",who],card("Home base","Vice City|the Leonida Keys|Grassrivers|Port Gellhorn|Ambrosia|Mount Kalaga")],simple:["House rule"]});
+
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+const stops={"Chill cruise":L("Watch the sunset|Get a meal|Take a photo|Sit by the water|Change the radio station|Buy a snack"),"Wild ride":L("Do a stunt jump|Start a police chase and lose it|Steal a different car|Race someone|Go off the road|Rob a store"),"Nature run":L("Spot an animal|Go fishing|Hike to a high spot|Kayak or swim|Camp until morning|Take a photo of the view")};
+const stop=c=>P(stops[c.group]||["Tick a trip style first"]);
+deck({id:"trip",title:"Leonida road trip",intro:"A route, stops and something to do at each one.",main:"Trip",legend:"Trip styles in the draw",
+groups:{"Chill cruise":L("Sunset cruise|Lazy Sunday drive"),"Wild ride":L("Trouble on the highway|No brakes weekend"),"Nature run":L("Back roads and wildlife|Into the wetlands")},
+extra:[["Route",()=>shuffle(L("Vice City|Leonida Keys|Grassrivers|Port Gellhorn|Ambrosia|Mount Kalaga")).slice(0,4).join(" → "),1],["At stop 1",stop,1],["At stop 2",stop,1],["At the finish",stop,1],["Who",who],card("Ride","Convertible|Muscle car|Motorcycle|Old pickup|RV or van|Supercar")],simple:["Route"]});
+
+const runs={"Navigation":L("No minimap|No GPS waypoints|No fast travel|First-person view only"),"Money":L("Only spend what you earn|Stay under $500 of spending|Buy nothing but food and ammo"),"Vehicles":L("Keep your first car until it dies|No cars, only bikes and boats|Never take the highway"),"Behavior":L("Obey every traffic law|No shooting|Never run, only walk|Don't skip any scene")};
+deck({id:"run",title:"Leonida challenge run",intro:"Rules that last your whole session.",main:"Rule",legend:"Rule types in the draw",groups:runs,
+extra:[["Stack this too",c=>P(Object.keys(runs).filter(k=>k!==c.group).flatMap(k=>runs[k])),1],["Lasts",()=>P(L("30 minutes|1 hour|One in-game day|Until you're wasted or busted|The whole session"))],["If you break it",()=>P(L("Start the timer over|Lose your car|Change into the worst outfit you own|Walk to the next place"))]],simple:["Lasts"]});
+
+const finds={"Wildlife":L("An alligator|A panther|A black bear|A flamingo|A dolphin or shark"),"Places":L("A shipwreck|A lighthouse|An abandoned building|The highest point you can reach|An Easter egg"),"Vehicles":L("A rusty old car|A supercar parked on the street|An airboat|A lowrider|A police helicopter"),"Weird stuff":L("Strangers arguing|A car crash you didn't cause|Someone doing something ridiculous|A street performer|A police chase that isn't yours")};
+const other=c=>P(Object.keys(finds).filter(k=>k!==c.group).flatMap(k=>finds[k]));
+deck({id:"hunt2",title:"Leonida scavenger hunt",intro:"Three things to track down.",main:"Find",legend:"Finds in the draw",groups:finds,
+extra:[["Then find",other,1],["And finally",c=>P(Object.values(finds).flat().filter(x=>x!==c.text&&x!==document.querySelectorAll("#p-hunt2 .c div")[1].textContent)),1],["Proof",()=>P(L("Take a photo|Take a selfie with it|Just get close"))],["Time limit",()=>P(L("No limit|One in-game day|30 real minutes"))],["Who",who]],simple:["Proof"]});
+
+deck({id:"cash",title:"Leonida money maker",intro:"A plan for when you want cash.",main:"Main gig",legend:"Ways to earn in the draw",
+groups:{"Crime":L("Stick up convenience stores|Jewelry smash and grab|Armored truck|Criminal hideout|Cut open box trucks and containers"),"Legit-ish":L("Treasure diving|Hunting and selling|Fishing and selling"),"Wheels":L("Randy's Wish List car theft|Street races")},
+extra:[["Side gig",c=>P(L("Loot a container|Sell some fish|Rob one store|Win one race|Sell an animal pelt|Mug one adult passerby").filter(x=>x!==c.text)),1],["Goal",()=>P(L("$5,000|$10,000|$25,000|$50,000"))],["Who",who],["Rule",()=>P(L("No rule|No getting busted|Use only gear you already own|Finish before sunrise"))]],simple:["Goal"]});
+deck({id:"night",title:"Leonida after dark",intro:"Bars, clubs and a night out.",main:"Spot",legend:"Places in the draw",
+groups:{"Bars":L("The Rusty Anchor, Key Lento|Skeeter's, Hamlet|Zotico's, Balsero|The Thirsty Wolf, Ambrosia|Jacob's Tavern, Milport|Kowaachobee Cafe & Bar, Buckskin Swamp|Bar crawl and walk home"),
+"Nightclub":L("The Vault, next to NINE1NINE"),
+"Strip clubs":L("Delights Cabaret, Port Gellhorn|NINE1NINE, north Downtown|Jack of Hearts, north of Crosstown"),
+"Fight night":L("Cage fight|Backyard wrestling"),
+"Street nightlife":L("Night out in Vice City|Cruise the Ocean Beach strip|Night drive with the radio up|Late night boat ride in the Keys")},
+extra:[["Who's going",who],["Outfit",()=>P(L("Loud Hawaiian shirt|All black|Suit, no tie|Leather jacket|Neon beachwear|Jeans and a tank top|Fanciest thing you own"))],card("Ride there","Supercar|Muscle car|Motorcycle|Walk|Boat if you can|Beat-up sedan"),["Do this",c=>P(c.group==="Fight night"?L("Win the fight|No running away|Celebrate at a bar after"):[...L("Stay until sunrise|Take a photo to remember it|Change the radio and cruise home|Visit a second spot"),...(c.group==="Bars"?L("Play a game of pool|Buy a drink and people watch"):[])]),1],card("Night twist","No twist|Cause no trouble at all|Start one fight, then leave|Walk home|Spend a set budget of $500|Leave before any police stars")],simple:["Who's going","Do this"]});
+
+deck({id:"chill",title:"Leonida off the clock",intro:"Exploring and everyday stuff, no crime required.",main:"Activity",legend:"Activities in the draw",
+groups:{"Fitness":L("Work out on Jason's back deck|Hit a membership gym|Meditate at one of the 10 spots|Fitness day with gym, run and swim"),
+"Exploring":L("Hike to the Mount Kalaga summit|Climb around Mount Kalaga|Camp out in the wilderness|Drive to a region you rarely visit|Radio road trip with no map|Cross the whole map without roads|Walk a whole neighborhood on foot|Walk a neighborhood in first person|Take a boat until you find an island|Beach day"),
+"Wildlife and photos":L("Birdwatching or wildlife photos|Study animals|Visit the zoo|Watch the sunset from a high spot|Tourist day, photos only|Film a mini movie|Photo of the craziest random event"),
+"Missions and secrets":L("Take on a mission|Find a new Strangers and Freaks mission|Find an Easter egg|Collectible hunting"),
+"Public transit":L("Ride a bus route from one end to the other|Take the Metro and explore where you get off|Take a Paradise Taxi somewhere new|Use RydeMe to get to a random spot|Cross town using only buses"),
+"Everyday life":L("Help the next stranger|Follow a random stranger|Get a haircut|Get a tattoo|Buy a new outfit|Eat a full meal somewhere new|Fix up Jason's house")},
+extra:[["Play as",who],["Where to start",c=>/Jason|Kalaga|zoo|island/.test(c.text)?"Wherever the activity is":P(L("Vice City|the Leonida Keys|Grassrivers|Port Gellhorn|Ambrosia|Mount Kalaga|Wherever you are")),1],["Getting there",c=>c.group==="Public transit"?"Public transit":/boat|island/i.test(c.text)?"Boat":/on foot|first person|Hike/.test(c.text)?"On foot once you're there":/road trip|Taxi|traffic/.test(c.text)?"Car":/Bike/.test(c.text)?"Bicycle":P(L("Old car, obey the lights|Motorcycle|Any car you like")),1],card("Bonus","Take three photos|No fast travel|No weapons drawn|Talk to strangers along the way|Stay until sunset|No bonus")],simple:["Play as"]});
+
+const small="Wortham W-22",mid="Hawk & Little Mediator",big="Shrewsbury or Killtelligence SM-69";
+const g=(w,t)=>L(t).map(x=>x+"~"+w);
+deck({id:"hunt",title:"Leonida wild hunt",intro:"Pick your prey. The right rifle and area follow it.",main:"Target animal",legend:"Game in the draw",
+groups:{"Small game":g(small,"Rabbit, Grassrivers|Gray squirrel, Mount Kalaga|Iguana, Leonida Keys|Snapping turtle, Grassrivers|Box turtle, Bobcat Key"),
+"Foxes, cats and coyotes":g(mid,"Red fox, Mount Kalaga|Gray fox, Bobcat Key|Northern coyote, Grassrivers|Bobcat, Bobcat Key"),
+"Big game":g(big,"Whitetail deer, Mount Kalaga|Black bear, Mount Kalaga|Wild boar, Emerald Springs|American alligator, Grassrivers|Crocodile, Leonida Keys|Leonida panther, Emerald Springs"),
+"Legendary":[...g(big,"Unique buck, northeast of Grayson|Unique black bear, below Boone Speedway|Unique alligator, Buckskin Swamp islands|Unique crocodile, near Cottonmouth Lake|Unique boar, Wild Hog Point|Unique panther, Belpoint Island"),...g(mid,"Unique coyote, north of Belville|Unique white fox, Howe Dairy")]},
+extra:[["Weapon",c=>c.tag||"Pick a game type first",1],["Hunter",who],card("Method","Stalk on foot|Wait in one spot|Track it at dawn|Drive out, then walk the last stretch|Stay downwind and crouched"),card("Time","Sunrise|Midday|Sunset|Night"),card("Challenge","One shot only|No vehicle within sight|Clean kill on the first animal you find|Take a photo first|Camp out until you find it|No challenge")],simple:["Weapon"]});
+deck({id:"chaos",title:"Leonida mayhem",intro:"Classic GTA chaos. Pick a mess, then try to survive it.",main:"Chaos",legend:"Chaos in the draw",
+groups:{"Military base":L("Raid Mile Zero Air Station, Goose Key|Sneak into the military base|Parachute into the military base|Survive inside the military base|Steal the Rhino tank from Mile Zero|Steal the P-996 Lazer jet from Mile Zero|Steal a military helicopter from Mile Zero|Drive off in the APC from Mile Zero|Steal a military vehicle and get it home"),
+"Rampage":L("Start a shootout in Vice City|Shootout on the beach|Hold a rooftop against the police|Block a bridge and fight off the cops|Explosives only rampage|One-gun-only rampage|Melee only brawl|Fistfight whoever bumps you|Last stand at a gas station|Cause chaos until you're busted"),
+"Police chaos":L("Get 5 stars and survive|Lead a police chase across two regions|Steal a police vehicle and keep it|Lose the cops by water|Lose the cops on foot|Run from the cops on a bicycle|Cop chase in the slowest car|Block a highway|Sniper hide and seek with police|Convoy ambush"),
+"Vehicle carnage":L("Monster truck rampage through traffic|Demolition derby with traffic|Pile up as many cars as you can|Drive the wrong way down the highway|Launch a car into the ocean|Ramp jump into downtown|Steal a big rig and don't stop")},
+extra:[["Who",who],["Loadout",c=>/Melee|Fistfight/.test(c.text)?"Fists or "+P(melee):/Explosives/.test(c.text)?"Explosives only":/One-gun/.test(c.text)?P(guns):P(guns)+" + "+P(guns),1],card("Start with","Full armor|No armor|Whatever you have on|A fast car parked nearby|A boat waiting"),card("Survive","3 minutes|5 minutes|10 minutes|Until you reach a safehouse|As long as you can"),["Twist",c=>P(L("No twist|No health items|First-person view only|No vehicles once it starts|Switch characters if you can").filter(x=>!(/Vehicle|Police/.test(c.group)&&/No vehicles/.test(x)))),1]],simple:["Loadout","Survive"]});
+
+deck({id:"sea",title:"Leonida sea and sky",intro:"Everything that moves and isn't a car.",main:"Ride",legend:"Vehicle types in the draw",
+groups:{"Planes":L("Mammoth Dodo seaplane, Southwind|Kyle's Mallard, McKittrick farm (after his side quest)|Small two-seat plane, Wild Hog Point|Airliner, Vice City International Airport|Land a plane on a road|Land a plane on a beach|Sunrise flight"),
+"Helicopters":L("Buckingham Maverick, Southwind|Dragonfly Volatus, Leonida Point helipad|Swift, on the Lazaretto cruise ship|Rooftop helicopter, downtown Vice City|Rooftop helicopter landings|Low flight tour of the map|Air taxi roleplay"),
+"Skydiving and jumps":L("Skydiving|Base jumping|Parachute onto a rooftop|Parachute onto a moving boat|Bail out and aim for a moving car"),
+"Boats":L("Fishing boat behind Jason's house|Speedboat from Ocean Beach marina (needs key cloner)|Boat cruise in the Keys|Jet ski, Vice City or the Keys|Jet ski jumps off boat wakes|Airboat, Grassrivers|Shitzu Squalo, Washington Beach (Ultimate Edition)"),
+"Bikes and quads":L("Dirt bike|Street motorcycle|Quad bike|Bicycle|Bike from coast to coast")},
+extra:[["Who",who],card("Time","Sunrise|Midday|Sunset|Night"),["Mission",c=>P(L(c.group==="Boats"?"Cruise to the far end of the coast|Find an island|Pass under a bridge|Race the clock along the coast|Sightseeing cruise":c.group==="Bikes and quads"?"Ride to the far end of the map|Ride somewhere you've never been|Find the highest spot you can reach|Race the clock to Vice City":c.group==="Skydiving and jumps"?"Land on a target you pick|Land next to water|Open the chute as late as you dare|Take in the view on the way down":"Fly to the far end of the map|Circle an island|Fly under a bridge|Race the clock to Vice City|Sightseeing lap of Leonida")),1],["Rule",c=>P(L(c.group==="Skydiving and jumps"?"No rule|First-person view only|Survive the landing|Do it at this spot twice":"No rule|First-person view only|No crashing|No map waypoint")),1]],simple:["Mission"]});
+
+deck({id:"storm",title:"Leonida storm and swamp",intro:"Water, wetlands and wild weather.",main:"Adventure",legend:"Adventures in the draw",
+groups:{"On the water":L("Kayak along a Vice City beach|Kayak in the Keys|Jet ski around the Keys|Swim between two islands"),
+"Diving":L("Scuba diving|Snorkeling|Explore underwater caves|Night dive with a flashlight|Treasure dive a shipwreck"),
+"Swamp":L("Airboat through Grassrivers|Kayak the Grassrivers waterways|Find alligators in Buckskin Swamp|Boat to the Kowaachobee Cafe in Buckskin Swamp|Wade through the swamp on foot|Survive the swamp with only a knife"),
+"Storm chasing":L("Drive into a thunderstorm|Take a boat out in rough weather|Climb somewhere high and watch the storm|Drive across the state in a storm|Ride out a hurricane at a safehouse|Cross town in a hurricane|Boating in a hurricane|Skydive into a hurricane")},
+extra:[["Who",who],["Weather",c=>c.group==="Storm chasing"?(/hurricane/i.test(c.text)?"Wait for a hurricane":"Wait for a thunderstorm"):P(L("Any weather|Clear sky|Rain|Thunderstorm")),1],card("Gear","Nothing extra|Phone photos only|Fishing rod|Knife|Small game rifle"),card("Goal","Get home dry|Take three photos|Stay out until the weather changes|Spot five kinds of animal|No goal, just cruise")],simple:["Weather"]});
+
+const f=(lure,t)=>L(t).map(x=>x+"~"+lure);
+deck({id:"fish",title:"Leonida gone fishing",intro:"Draw a fish. The lure and water follow it.",main:"Fish",legend:"Lures in the draw",
+groups:{"Small freshwater":f("Small freshwater lure (comes with the rod)","Bluegill, any fresh water|Largemouth bass, northern lakes and wetlands|Redbreast sunfish, northern fresh water|Lake chubsucker, calm rivers"),
+"Medium freshwater":f("Medium freshwater lure ($45)","Channel catfish, wetlands|Leonida gar, wetlands|American eel, fresh water|Salt fish, Lake Leonida"),
+"Small saltwater":f("Small saltwater lure (comes with the rod)","Spanish mackerel, coast|Yellowtail snapper, southern coast|Rock sea bass, western coast|Stoplight parrotfish, southern coast"),
+"Medium saltwater":f("Medium saltwater lure ($56)","Common snook, east coast|Red lionfish, southern coast|Hogfish, western coast|Black grouper, western ocean"),
+"Large saltwater":f("Large saltwater lure ($125)","Atlantic tarpon, coast|Great barracuda, southern coast|Mahi-mahi, reefs and ocean|Yellowfin tuna, deep western ocean|Cobia, deep ocean"),
+"Special":f("Candy Cane lure (in a house southwest of Ambrosia)","Candy fish, Lake Leonida")},
+extra:[["Lure",c=>c.tag||"Tick a lure type first",1],["Angler",who],card("Fish from","A dock|A boat|The shore|A kayak or small boat|Wherever you find water"),card("Time","Sunrise|Midday|Sunset|Night"),card("Challenge","Catch three of them|Stay until you land it|One spot only|Take a photo of the view|No challenge")],simple:["Lure"]});
+deck({id:"game",title:"Leonida game night",intro:"Console games, arcade cabinets and minigames.",main:"Game",legend:"Games in the draw",
+groups:{"Console (at home)":L("Tenebrae Lux|Street Trash 3: Dezombifier|Time Jackers: Rewind"),
+"Arcade":L("Bang For Your Buck, outside Bargain World in Port Gellhorn|Bang For Your Buck, any arcade cabinet you find"),
+"Pool":L("Pool at The Rusty Anchor, Key Lento|Pool at Skeeter's, Hamlet|Pool at The Thirsty Wolf, Ambrosia|Pool at Zotico's, Balsero"),
+"Golf":L("Leaf Links golf course|Mount Hailes golf course|King Gator Adventure mini golf, Buckskin Swamp|Frontier Adventure mini golf, Waning Sands|Dino Golf Challenge, Frogswater"),
+"Sports and ranges":L("Shoot hoops|Griffin Shooting Range, Vice City|Rodgers Ranch Shooting Range, near Port Gellhorn")},
+extra:[["Who's playing",who],card("Goal","Beat your best score|Play until you win|Best of three|Play one full round|Just mess around"),card("House rule","No rule|First-person view if it allows|Loser does a dare in-game|No restarting|Do a side job first to earn your turn")],simple:["Goal"]});
+})();
+rnd.onclick=()=>{const t=P([...document.querySelectorAll("[role=tab]")].filter(b=>b.getAttribute("aria-selected")!=="true"));t.click();document.querySelector("#"+t.getAttribute("aria-controls")+" button.go").click()};
+</script>
+<script>
+(()=>{
+let saved;try{saved=JSON.parse(localStorage.getItem("saved"))||[]}catch(e){saved=[]}
+const box=document.createElement("details");
+box.className="res later";
+box.innerHTML="<summary>Saved for later</summary><p></p><ul></ul>";
+document.querySelector("main").append(box);
+const note=box.querySelector("p"),list=box.querySelector("ul"),head=box.querySelector("summary");
+const show=()=>{try{localStorage.setItem("saved",JSON.stringify(saved))}catch(e){}
+head.textContent="Saved for later"+(saved.length?" ("+saved.length+")":"");
+note.textContent=saved.length?"Kept on this device.":"Press Save this draw to keep a good one here.";
+list.replaceChildren(...saved.map((x,i)=>{const li=document.createElement("li"),h=document.createElement("strong"),t=document.createElement("div"),b=document.createElement("button");li.className="keep";h.textContent=x.tab;t.textContent=x.text;b.textContent="Remove";b.onclick=()=>{saved.splice(i,1);show()};li.append(h,t,b);return li}))};
+document.querySelectorAll("[role=tabpanel]").forEach(panel=>{const grid=panel.querySelector(".grid"),wrap=document.createElement("div"),b=document.createElement("button");wrap.className="bar saver";b.textContent="Save this draw";wrap.append(b);grid.after(wrap);
+b.onclick=()=>{const tab=document.querySelector('[aria-controls="'+panel.id+'"]').textContent;
+const text=[...grid.querySelectorAll(".c")].filter(c=>!c.hidden).map(c=>c.querySelector("b").textContent+": "+c.querySelector("div").textContent).join(" · ");
+if(!text)return;if(!saved.some(x=>x.text===text))saved.unshift({tab,text});show();b.textContent="Saved";setTimeout(()=>b.textContent="Save this draw",1200)}});
+show();
+})();
+</script>
+<script>
+(()=>{
+const menu=document.querySelector(".tabmenu"),name=menu.querySelector("summary span");
+menu.querySelectorAll("[role=tab]").forEach(t=>t.addEventListener("click",()=>{name.textContent=t.textContent;menu.open=false}));
+const on=menu.querySelector('[aria-selected="true"]');if(on)name.textContent=on.textContent;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu.open=false});
+})();
+</script>
+
+</body></html>
