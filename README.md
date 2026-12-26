@@ -1,4 +1,4 @@
-CLICK HERE: https://apoclypse27.github.io/Leonida-playbook/
+***CLICK HERE:*** https://apoclypse27.github.io/Leonida-playbook/
 
 A fan-made randomizer for things to do in GTA 6. Pick a tab, hit Draw and go play.
 
